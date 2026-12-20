@@ -1,50 +1,70 @@
-export const CONNECTOR_TOKEN_HEADER = "x-connector-access-token";
+export type Phase = "menu" | "play" | "pause" | "dead" | "win";
 
-export const CONNECTOR_TOKEN_PENDING_CODE = "connector_token_pending";
-
-export const CONNECTOR_TOKEN_READY_EVENT = "grok:connector-token-ready";
-
-export const ConnectorType = {
-  GoogleDrive: "GoogleDrive",
-  Gmail: "Gmail",
-  GoogleCalendar: "GoogleCalendar",
-  Outlook: "Outlook",
-  OutlookCalendar: "OutlookCalendar",
-  MicrosoftTeams: "MicrosoftTeams",
-  Mcp: "Mcp",
-} as const;
-
-export type ConnectorTypeName =
-  (typeof ConnectorType)[keyof typeof ConnectorType];
-
-export const GoogleDriveTools = {
-  search: "google_drive_search",
-  readFile: "google_drive_read_file",
-  listFolder: "google_drive_list_folder",
-  createFolder: "google_drive_create_folder",
-  trashFile: "google_drive_trash_file",
-} as const;
-
-export const GoogleCalendarTools = {
-  listCalendars: "google_calendar_list_calendars",
-  search: "google_calendar_search",
-  getEvent: "google_calendar_get_event",
-  availability: "google_calendar_availability",
-} as const;
-
-export type CallToolResult<T = unknown> = {
-  ok: boolean;
-  data: T | null;
-  errorMessage?: string;
-  loginRequired?: boolean;
-  loginUrl?: string;
-  pending?: boolean;
+export type RunCard = {
+  score: number;
+  explore: number;
+  time: number;
+  kills: number;
+  best: number;
+  pylons: number;
+  win: boolean;
 };
 
-export type CallToolOptions = {
-  connectorType: ConnectorTypeName;
-  connectorCatalogId?: string;
-  token?: string | null;
+export type HudSnapshot = {
+  hull: number;
+  shield: number;
+  heat: number;
+  overheated: boolean;
+  energy: number;
+  speed: number;
+  heading: number;
+  objective: string;
+  sub: string;
+  cue: string;
+  toast: string;
+  score: number;
+  explore: number;
+  pylons: number;
+  bossRatio: number;
+  bossShown: boolean;
+  reticleX: number;
+  reticleY: number;
+  reticleOn: boolean;
+  hitMark: boolean;
+  damage: number;
+  region: string;
+  scanning: number;
+  scanLabel: string;
+  boost: boolean;
+  time: number;
 };
 
-export type ToolArgs = Record<string, unknown>;
+export type ExternalInput = {
+  throttle: number;
+  steer: number;
+  fire: boolean;
+  boost: boolean;
+  pulseEdge: boolean;
+};
+
+export type GameApi = {
+  dispose: () => void;
+  start: () => void;
+  restart: () => void;
+  briefing: () => void;
+  togglePause: () => void;
+  toggleMuted: () => boolean;
+};
+
+export type ControlsProbe = {
+  getYaw: () => number;
+  getSpeed: () => number;
+  setSteer?: (v: number) => void;
+  setKeys?: (codes: string[]) => void;
+};
+
+declare global {
+  interface Window {
+    __controlsTest?: ControlsProbe;
+  }
+}
